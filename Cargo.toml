@@ -11,7 +11,8 @@ keywords = ["hyper", "windows", "named", "pipes", "http"]
 edition = "2021"
 
 [dependencies]
-hex = "0.4"
+# The 1.19 series keeps support for older Rust toolchains.
+const-hex = { version = "~1.19.3", default-features = false, features = ["alloc"] }
 hyper = { version = "1.1", features = ["client", "http1"] }
 hyper-util = { version = "0.1.2", features = ["http1", "client-legacy", "tokio"] }
 pin-project-lite = { version = "0.2.8" }

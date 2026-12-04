@@ -27,7 +27,7 @@ let pipe_name = r"\\.\pipe\named-pipe";
 let builder = Client::builder(TokioExecutor::new());
 let client: Client<NamedPipeConnector, Full<Bytes>> = builder.build(NamedPipeConnector);
 
-let host = hex::encode(pipe_name);
+let host = const_hex::encode(pipe_name);
 let uri_str = format!("{}://{}", NAMED_PIPE_SCHEME, host);
 let url = uri_str.parse().expect("Invalid URI");
 
