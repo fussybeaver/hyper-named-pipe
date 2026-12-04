@@ -35,7 +35,8 @@
 //! let builder = Client::builder(TokioExecutor::new());
 //! let client: Client<NamedPipeConnector, Full<Bytes>> = builder.build(NamedPipeConnector);
 //!
-//! let host = const_hex::encode(pipe_name);
+//! use hex_conservative::prelude::DisplayHex;
+//! let host = pipe_name.as_bytes().to_lower_hex_string();
 //! let uri_str = format!("{}://{}", NAMED_PIPE_SCHEME, host);
 //! let url = uri_str.parse().expect("Invalid URI");
 //!
@@ -65,6 +66,7 @@
 )]
 #![warn(rust_2018_idioms)]
 
+use hex_conservative::prelude::FromHex;
 use hyper::rt::ReadBufCursor;
 use hyper_util::client::legacy::connect::{Connected, Connection};
 use hyper_util::rt::TokioIo;
@@ -193,17 +195,12 @@ impl tower_service::Service<hyper::Uri> for NamedPipeConnector {
             }?;
 
             if let Some(host) = destination.host() {
-                let invalid_host = || {
+                let bytes = Vec::from_hex(host).map_err(|_| {
                     io::Error::new(
                         io::ErrorKind::InvalidInput,
                         "invalid URL, host must be a hex-encoded path",
                     )
-                };
-                // Socket URI hosts use bare hex. The codec also accepts a 0x prefix.
-                if host.starts_with("0x") || host.starts_with("0X") {
-                    return Err(invalid_host());
-                }
-                let bytes = const_hex::decode(host).map_err(|_| invalid_host())?;
+                })?;
 
                 Ok(NamedPipeStream::connect(String::from_utf8_lossy(&bytes).into_owned()).await?)
             } else {

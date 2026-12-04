@@ -38,7 +38,8 @@ async fn test_roundtrip() -> Result<(), Box<dyn Error + Send + Sync>> {
     let builder = Client::builder(TokioExecutor::new());
     let client: Client<NamedPipeConnector, Full<Bytes>> = builder.build(NamedPipeConnector);
 
-    let host = const_hex::encode(pipe_name);
+    use hex_conservative::prelude::DisplayHex;
+    let host = pipe_name.as_bytes().to_lower_hex_string();
     let uri_str = format!("{}://{}", NAMED_PIPE_SCHEME, host);
     let url = uri_str.parse().expect("Failed to parse uri");
 
