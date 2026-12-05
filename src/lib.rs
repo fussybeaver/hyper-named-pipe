@@ -35,7 +35,8 @@
 //! let builder = Client::builder(TokioExecutor::new());
 //! let client: Client<NamedPipeConnector, Full<Bytes>> = builder.build(NamedPipeConnector);
 //!
-//! let host = hex::encode(pipe_name);
+//! use hex_conservative::prelude::DisplayHex;
+//! let host = pipe_name.as_bytes().to_lower_hex_string();
 //! let uri_str = format!("{}://{}", NAMED_PIPE_SCHEME, host);
 //! let url = uri_str.parse().expect("Invalid URI");
 //!
@@ -65,7 +66,7 @@
 )]
 #![warn(rust_2018_idioms)]
 
-use hex::FromHex;
+use hex_conservative::prelude::FromHex;
 use hyper::rt::ReadBufCursor;
 use hyper_util::client::legacy::connect::{Connected, Connection};
 use hyper_util::rt::TokioIo;

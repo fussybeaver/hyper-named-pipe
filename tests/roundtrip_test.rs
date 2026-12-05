@@ -38,7 +38,8 @@ async fn test_roundtrip() -> Result<(), Box<dyn Error + Send + Sync>> {
     let builder = Client::builder(TokioExecutor::new());
     let client: Client<NamedPipeConnector, Full<Bytes>> = builder.build(NamedPipeConnector);
 
-    let host = hex::encode(pipe_name);
+    use hex_conservative::prelude::DisplayHex;
+    let host = pipe_name.as_bytes().to_lower_hex_string();
     let uri_str = format!("{}://{}", NAMED_PIPE_SCHEME, host);
     let url = uri_str.parse().expect("Failed to parse uri");
 
@@ -61,4 +62,15 @@ async fn test_roundtrip() -> Result<(), Box<dyn Error + Send + Sync>> {
     assert_eq!(phrase, string);
 
     Ok(())
+}
+
+#[tokio::test]
+async fn connector_rejects_prefixed_hex_host() {
+    use tower_service::Service as _;
+
+    for host in ["0x70697065", "0X70697065"] {
+        let uri = format!("{NAMED_PIPE_SCHEME}://{host}").parse().unwrap();
+        let result = NamedPipeConnector.call(uri).await;
+        assert!(matches!(result, Err(error) if error.kind() == std::io::ErrorKind::InvalidInput));
+    }
 }
